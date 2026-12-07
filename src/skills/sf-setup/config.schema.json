@@ -1,0 +1,190 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "title": "AI Software Factory project configuration",
+  "type": "object",
+  "required": ["schema_version", "setup_complete", "tracking", "readiness"],
+  "properties": {
+    "schema_version": {
+      "const": 1
+    },
+    "setup_complete": {
+      "type": "boolean",
+      "description": "False until every required workflow readiness mapping has been configured."
+    },
+    "tracking": {
+      "type": "object",
+      "required": ["requirements", "tickets"],
+      "properties": {
+        "requirements": {
+          "$ref": "#/$defs/tracker"
+        },
+        "tickets": {
+          "$ref": "#/$defs/tracker"
+        }
+      },
+      "additionalProperties": false
+    },
+    "readiness": {
+      "type": "object",
+      "properties": {
+        "design": {
+          "$ref": "#/$defs/requirementsStage"
+        },
+        "plan": {
+          "$ref": "#/$defs/requirementsStage"
+        },
+        "build": {
+          "$ref": "#/$defs/implementationStage"
+        },
+        "test": {
+          "$ref": "#/$defs/implementationStage"
+        },
+        "review": {
+          "$ref": "#/$defs/implementationStage"
+        },
+        "pr": {
+          "$ref": "#/$defs/implementationStage"
+        }
+      },
+      "additionalProperties": false
+    }
+  },
+  "additionalProperties": false,
+  "allOf": [
+    {
+      "if": {
+        "properties": {
+          "setup_complete": {
+            "const": true
+          }
+        },
+        "required": ["setup_complete"]
+      },
+      "then": {
+        "properties": {
+          "readiness": {
+            "required": ["design", "plan", "build", "test", "review", "pr"]
+          }
+        }
+      }
+    }
+  ],
+  "$defs": {
+    "tracker": {
+      "oneOf": [
+        {
+          "type": "object",
+          "required": ["provider", "location"],
+          "properties": {
+            "provider": {
+              "const": "repository"
+            },
+            "location": {
+              "type": "object",
+              "required": ["path"],
+              "properties": {
+                "path": {
+                  "type": "string",
+                  "minLength": 1,
+                  "description": "Repository-relative directory for records."
+                }
+              },
+              "additionalProperties": false
+            }
+          },
+          "additionalProperties": false
+        },
+        {
+          "type": "object",
+          "required": ["provider", "location"],
+          "properties": {
+            "provider": {
+              "const": "jira"
+            },
+            "location": {
+              "type": "object",
+              "required": ["project_key"],
+              "properties": {
+                "project_key": {
+                  "type": "string",
+                  "minLength": 1
+                }
+              },
+              "additionalProperties": false
+            }
+          },
+          "additionalProperties": false
+        },
+        {
+          "type": "object",
+          "required": ["provider", "location"],
+          "properties": {
+            "provider": {
+              "const": "github"
+            },
+            "location": {
+              "type": "object",
+              "required": ["repository"],
+              "properties": {
+                "repository": {
+                  "type": "string",
+                  "pattern": "^[^/\\s]+/[^/\\s]+$",
+                  "description": "GitHub owner/repository."
+                }
+              },
+              "additionalProperties": false
+            }
+          },
+          "additionalProperties": false
+        }
+      ]
+    },
+    "readinessMapping": {
+      "type": "object",
+      "required": ["kind", "field", "accepted_values"],
+      "properties": {
+        "kind": {
+          "enum": ["status", "label", "project_field"]
+        },
+        "field": {
+          "type": "string",
+          "minLength": 1
+        },
+        "accepted_values": {
+          "type": "array",
+          "minItems": 1,
+          "uniqueItems": true,
+          "items": {
+            "type": "string",
+            "minLength": 1
+          },
+          "description": "Any one of these values permits the step; case-insensitive duplicates are invalid."
+        }
+      },
+      "additionalProperties": false
+    },
+    "requirementsStage": {
+      "type": "object",
+      "required": ["requirements"],
+      "properties": {
+        "requirements": {
+          "$ref": "#/$defs/readinessMapping"
+        }
+      },
+      "additionalProperties": false
+    },
+    "implementationStage": {
+      "type": "object",
+      "required": ["requirements", "tickets"],
+      "properties": {
+        "requirements": {
+          "$ref": "#/$defs/readinessMapping"
+        },
+        "tickets": {
+          "$ref": "#/$defs/readinessMapping"
+        }
+      },
+      "additionalProperties": false
+    }
+  }
+}

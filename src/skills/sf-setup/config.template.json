@@ -1,0 +1,19 @@
+{
+  "schema_version": 1,
+  "setup_complete": false,
+  "tracking": {
+    "requirements": {
+      "provider": "repository",
+      "location": {
+        "path": "docs/changes"
+      }
+    },
+    "tickets": {
+      "provider": "repository",
+      "location": {
+        "path": "docs/tickets"
+      }
+    }
+  },
+  "readiness": {}
+}
