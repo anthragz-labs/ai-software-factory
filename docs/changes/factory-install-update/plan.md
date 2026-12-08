@@ -1,7 +1,7 @@
 # Factory install and update — Plan
 
 **Status:** agreed
-**Design PR:** not yet created
+**Design PR:** [#22](https://github.com/anthragz-labs/ai-software-factory/pull/22)
 **Code branch:** to be selected
 **Requirements:** [#1](https://github.com/anthragz-labs/ai-software-factory/issues/1) · **Design:** [design.md](design.md)
 **Tickets:** GitHub Issues in `anthragz-labs/ai-software-factory`; sub-issues of #1.
